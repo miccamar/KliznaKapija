@@ -40,6 +40,9 @@ private:
     bool m_hasPendingSave;
 
     void handleRoot();
+    void handleManifest();
+    void handleIcon();
+    void handleSW();
     void handleCSS();
     void handleStatus();
     void handleControl();

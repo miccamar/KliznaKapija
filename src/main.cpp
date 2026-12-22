@@ -301,11 +301,18 @@ void loop() {
                     break;
 
                 case EVENT_LIMIT_OPEN_HIT:
-                    if (motor.getState() == MOTOR_OPEN) {
-                        executeStop(false);
-                        signals.playSound(SOUND_LIMIT);
-                        gateIsFullyOpen = true;
-                        gateFullyOpenedTime = millis();
+                   if (isPedestrianMode) {
++                            // Kapija stigla do kraja: pređi u fazu čekanja
++                            motor.stop(false);
++                            pedestrianStopTime = millis();
++                            signals.playSound(SOUND_LIMIT);
++                            displayOLED.setMessage("Pesacki ceka...");
++                        } else {
++                            executeStop(false);
++                            signals.playSound(SOUND_LIMIT);
++                            gateIsFullyOpen = true;
++                            gateFullyOpenedTime = millis();
++                        }
                         lastDirection = MOTOR_OPEN;
                     }
                     break;

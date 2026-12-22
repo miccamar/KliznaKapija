@@ -8,7 +8,7 @@
 
 // --- MREŽNA PODEŠAVANJA (STATIČKA IP) ---
 #define USE_STATIC_IP true
-const IPAddress STATIC_IP(192, 168, 1, 40);
+const IPAddress STATIC_IP(192, 168, 1, 35);
 const IPAddress GATEWAY(192, 168, 1, 1);
 const IPAddress SUBNET(255, 255, 255, 0);
 const IPAddress DNS_SERVER(192, 168, 1, 1);

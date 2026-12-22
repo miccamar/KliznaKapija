@@ -3,24 +3,20 @@
 
 GateWebServer::GateWebServer() 
     : m_server(80), m_webSocket(81), m_hasPendingSave(false) {
-    // Bez alokacije Stringova u globalnom konstruktoru pre setup()!
 }
 
 bool GateWebServer::begin(const SystemSettings& initialSettings) {
     m_settings = initialSettings;
     m_lastStatusJson = "{\"motorStatus\":\"STOP\",\"speed\":0,\"limitOpen\":false,\"limitClose\":false}";
 
-    // HTTP rute
     m_server.on("/", HTTP_GET, [this]() { handleRoot(); });
     m_server.on("/style.css", HTTP_GET, [this]() { handleCSS(); });
-    m_server.on("/favicon.ico", HTTP_GET, [this]() { m_server.send(204); });
     m_server.on("/api/status", HTTP_GET, [this]() { handleStatus(); });
     m_server.on("/api/control", HTTP_POST, [this]() { handleControl(); });
     m_server.on("/api/settings", HTTP_GET, [this]() { handleGetSettings(); });
 
     m_server.begin();
 
-    // WebSockets start na portu 81
     m_webSocket.begin();
     m_webSocket.onEvent([this](uint8_t num, WStype_t type, uint8_t * payload, size_t length) {
         onWebSocketEvent(num, type, payload, length);
@@ -46,9 +42,12 @@ void GateWebServer::handleClient() {
 }
 
 void GateWebServer::handleRoot() {
-    // Šalje stranicu direktno iz PROGMEM Flash-a (0 bajtova RAM-a, radi čak i bez LittleFS uploada!)
     m_server.send_P(200, "text/html", INDEX_HTML);
 }
+
+
+
+
 
 void GateWebServer::handleCSS() {
     m_server.send(200, "text/css", "");

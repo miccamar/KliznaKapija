@@ -126,7 +126,7 @@ ButtonEvent GateInputs::update() {
     m_limitCloseState = m_buttonStates[3];
 
     #if ENABLE_SAFETY_BEAM
-    m_safetyState = ((raw >> 7) & 1);
+    m_safetyState = !((raw >> 7) & 1);
     #else
     m_safetyState = false;
     #endif
