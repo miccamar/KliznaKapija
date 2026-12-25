@@ -24,6 +24,7 @@ Rešava problem asimetrije brzina motora automobilskih brisača (različita brzi
   * Podrška za fotoćeliju (NC kontakt) sa trenutnim zaustavljanjem, pauzom od 400ms za smirenje inercije i automatskim reversom u otvaranje.
   * Sigurnosni timeout za svaki smer.
   * Pametni alarm za grešku: pišti i svetli 15 sekundi uz automatski reset (ili trenutni reset pritiskom na bilo koje dugme).
+  * Reset ESP pritiskom na dugme STOP.
 * **Dual-Environment OTA & USB flešovanje:**
   * Odvojena okruženja `nodemcu_usb` i `nodemcu_ota` u `platformio.ini` za flešovanje kablom ili bežično kroz WiFi.
 * **Trajna memorija (LittleFS / Flash):**
