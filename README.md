@@ -74,6 +74,7 @@ Rešava problem asimetrije brzina motora automobilskih brisača (različita brzi
    * **`env:nodemcu_usb`** – za flešovanje preko USB kabla.
    * **`env:nodemcu_ota`** – za bežično flešovanje preko WiFi mreže.
 5. Kliknite **Upload**.
+* **Napomena:**Prvo flešovanje mora preko USB.
 
 ---
 
