@@ -29,7 +29,13 @@ Rešava problem asimetrije brzina motora automobilskih brisača (različita brzi
   * Odvojena okruženja `nodemcu_usb` i `nodemcu_ota` u `platformio.ini` za flešovanje kablom ili bežično kroz WiFi.
 * **Trajna memorija (LittleFS / Flash):**
   * Sva podešavanja (vremena, brzine, auto-close) pamte se u `/config.json` i ne gube se pri nestanku struje.
+---
 
+* **Daljinska kontrola**
+  * A - Otvori
+  * B - Zatvori
+  * C - Pešački mod
+  * D - Zaustavi  (Držati 5 sekundi za restart ESP)
 ---
 
 ## 🛠️ Hardverska Arhitektura
