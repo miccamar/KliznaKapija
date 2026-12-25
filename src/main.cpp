@@ -176,6 +176,32 @@ void handleWallButton() {
     }
 }
 
+void restartESP(const char* razlog) {
+    motor.stop(false);
+    displayOLED.showBootStep("Restartovanje...", razlog);
+    delay(800);
+    ESP.restart();
+}
+
+// Drzanje STOP na daljinskom 5s = restart
+void checkRemoteRestart() {
+    static unsigned long stopSince = 0;
+    if (!inputs.isStopHeld()) { stopSince = 0; return; }
+    if (stopSince == 0) stopSince = millis();
+    else if (millis() - stopSince >= 5000) restartESP("Daljinski");
+}
+
+// Ponovno spajanje; restart posle 5 min bez mreze, samo dok je kapija zatvorena
+void checkWiFi() {
+    static unsigned long lostSince = 0, lastTry = 0;
+    if (WiFi.status() == WL_CONNECTED) { lostSince = 0; return; }
+    unsigned long now = millis();
+    if (lostSince == 0) { lostSince = now; lastTry = now; return; }
+    if (motor.getState() != MOTOR_STOP) return;
+    if (now - lostSince >= 300000UL && inputs.isLimitClose()) restartESP("Nema WiFi");
+    if (now - lastTry >= 30000UL) { lastTry = now; WiFi.reconnect(); }
+}
+
 void setup() {
     motor.begin();
     signals.begin();
@@ -190,9 +216,20 @@ void setup() {
     WiFi.config(STATIC_IP, GATEWAY, SUBNET, DNS_SERVER);
     #endif
 
-    WiFiManager wm;
-    wm.setConfigPortalTimeout(120);
-    wm.autoConnect("AutoGateAP");
+    WiFi.mode(WIFI_STA);
+    WiFi.setSleepMode(WIFI_NONE_SLEEP);
+    WiFi.setAutoReconnect(true);
+
+    if (WiFi.SSID().length() > 0) {
+        // Mreza je vec sacuvana: ne otvaraj portal, da kapija ne ceka 2 minuta
+        WiFi.begin();
+        unsigned long t0 = millis();
+        while (WiFi.status() != WL_CONNECTED && millis() - t0 < 15000) delay(100);
+    } else {
+        WiFiManager wm;
+        wm.setConfigPortalTimeout(120);
+        wm.autoConnect("AutoGateAP");
+    }
 
     String ipStr = WiFi.localIP().toString();
     Serial.println("Povezan na WiFi! IP: " + ipStr);
@@ -241,6 +278,7 @@ void setup() {
 
 void loop() {
     ArduinoOTA.handle();
+    checkWiFi();
 
     // 0. Automatski reset ERROR stanja nakon 15 sekundi
     if (motor.getState() == MOTOR_ERROR) {
@@ -272,8 +310,8 @@ void loop() {
     ButtonEvent evt = inputs.update();
     if (evt != EVENT_NONE) {
         // Ako je sistem u ERROR stanju, pritisak na BILO KOJU tipku odmah poništava grešku!
-        if (motor.getState() == MOTOR_ERROR && 
-            (evt == EVENT_WALL_BUTTON || evt == EVENT_RF_OPEN || evt == EVENT_RF_CLOSE || 
+        if (motor.getState() == MOTOR_ERROR &&
+            (evt == EVENT_WALL_BUTTON || evt == EVENT_RF_OPEN || evt == EVENT_RF_CLOSE ||
              evt == EVENT_RF_PEDESTRIAN || evt == EVENT_RF_STOP)) {
             clearErrorState();
         } else {
@@ -301,18 +339,19 @@ void loop() {
                     break;
 
                 case EVENT_LIMIT_OPEN_HIT:
-                   if (isPedestrianMode) {
-+                            // Kapija stigla do kraja: pređi u fazu čekanja
-+                            motor.stop(false);
-+                            pedestrianStopTime = millis();
-+                            signals.playSound(SOUND_LIMIT);
-+                            displayOLED.setMessage("Pesacki ceka...");
-+                        } else {
-+                            executeStop(false);
-+                            signals.playSound(SOUND_LIMIT);
-+                            gateIsFullyOpen = true;
-+                            gateFullyOpenedTime = millis();
-+                        }
+                    if (motor.getState() == MOTOR_OPEN) {
+                        if (isPedestrianMode) {
+                            // Kapija stigla do kraja: predji u fazu cekanja
+                            motor.stop(false);
+                            pedestrianStopTime = millis();
+                            signals.playSound(SOUND_LIMIT);
+                            displayOLED.setMessage("Pesacki ceka...");
+                        } else {
+                            executeStop(false);
+                            signals.playSound(SOUND_LIMIT);
+                            gateIsFullyOpen = true;
+                            gateFullyOpenedTime = millis();
+                        }
                         lastDirection = MOTOR_OPEN;
                     }
                     break;
@@ -335,6 +374,8 @@ void loop() {
 
     if (motor.getState() == MOTOR_OPEN && inputs.isLimitOpen()) executeStop(false);
     if (motor.getState() == MOTOR_CLOSE && inputs.isLimitClose()) executeStop(false);
+
+    checkRemoteRestart();
 
     // 3. Logika pešačkog tajmera
     if (isPedestrianMode) {

@@ -26,6 +26,7 @@ public:
 
     bool isLimitOpen() const { return m_limitOpenState; }
     bool isLimitClose() const { return m_limitCloseState; }
+    bool isStopHeld() const { return m_buttonStates[RF_STOP]; }
     bool isSafetyBeamBlocked() const { return m_safetyState; }
 
     bool getToggleMode() const { return m_toggleMode; }
